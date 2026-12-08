@@ -13,3 +13,6 @@ sp1_output/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Old Spleeter model cache (no longer used - Demucs caches its models in ~/.cache)
+pretrained_models/
