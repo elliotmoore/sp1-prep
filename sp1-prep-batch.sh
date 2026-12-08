@@ -8,22 +8,32 @@
 # Usage:
 #   ./sp1-prep-batch.sh "/path/to/folder"
 #
-# Non-recursive by default (only files directly in that folder). Add -r
+# Files are processed in sorted order, so numbered tracks (01, 02, ...) run
+# in album order. Non-recursive by default (only files directly in that folder). Add -r
 # to also process subfolders:
 #   ./sp1-prep-batch.sh -r "/path/to/folder"
+#
+# Add -s / --separate to export individual stem WAVs (vocals, drums, bass,
+# instrument) per track instead of a single SP-1 file:
+#   ./sp1-prep-batch.sh -s "/path/to/folder"
 
 set -e
 
 RECURSIVE=0
-if [ "$1" = "-r" ]; then
-  RECURSIVE=1
+PREP_ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -r) RECURSIVE=1 ;;
+    -s|--separate) PREP_ARGS+=(--separate) ;;
+    *) break ;;
+  esac
   shift
-fi
+done
 
 DIR="$1"
 
 if [ -z "$DIR" ] || [ ! -d "$DIR" ]; then
-  echo "Usage: $0 [-r] \"/path/to/folder\""
+  echo "Usage: $0 [-r] [-s|--separate] \"/path/to/folder\""
   exit 1
 fi
 
@@ -51,11 +61,11 @@ while IFS= read -r -d '' file; do
   echo "=========================================="
   echo "Processing ($COUNT): $file"
   echo "=========================================="
-  if ! "$SP1_PREP" "$file"; then
+  if ! "$SP1_PREP" ${PREP_ARGS[@]+"${PREP_ARGS[@]}"} "$file"; then
     echo "!! Failed: $file"
     FAILED+=("$file")
   fi
-done < <(find "$DIR" "${MAXDEPTH_ARGS[@]}" -type f \( -iname "*.mp3" -o -iname "*.wav" -o -iname "*.flac" -o -iname "*.m4a" -o -iname "*.aiff" \) -print0)
+done < <(find "$DIR" "${MAXDEPTH_ARGS[@]}" -type f \( -iname "*.mp3" -o -iname "*.wav" -o -iname "*.flac" -o -iname "*.m4a" -o -iname "*.aiff" \) -print0 | sort -z)
 
 echo ""
 echo "=========================================="
