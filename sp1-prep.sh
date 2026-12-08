@@ -3,8 +3,11 @@
 # sp1-prep.sh
 #
 # One-command wrapper: identifies BPM/metadata, splits a track into 4
-# stems with Demucs, then hands the result to sp1-merge to encode it
-# into an SP-1-compatible 8-channel WAV.
+# stems with Demucs, then either:
+#   - (default) hands the result to sp1-merge to encode it into a single
+#     SP-1-compatible 8-channel WAV for https://solderless.engineering/stemloader/
+#   - (--separate) exports the 4 stems as individual WAVs for loaders that
+#     take them separately, e.g. https://stemtape.com/device
 #
 # Usage:
 #   ./sp1-prep.sh "/path/to/song.mp3"
@@ -40,7 +43,8 @@ set -e
 usage() {
   echo "Usage: $0 [-s|--separate] \"/path/to/song.mp3\" [output_base_dir]"
   echo "  -s, --separate   export vocals/drums/bass/instrument as separate WAVs"
-  echo "                   instead of a single SP-1 file"
+  echo "                   (for stemtape.com) instead of a single SP-1 file"
+  echo "                   (for the solderless.engineering stem loader)"
 }
 
 SEPARATE=0
@@ -407,6 +411,7 @@ if [ "$SEPARATE" -eq 1 ]; then
     rmdir "$STEM_DIR" 2>/dev/null || true
     rmdir "$MODEL_DIR" 2>/dev/null || true
     echo "Done. Stems in: $TRACK_OUT"
+    echo "Load them via https://stemtape.com/device"
   else
     echo "Done, but some stems were missing. Check $STEM_DIR and $TRACK_OUT."
     exit 1

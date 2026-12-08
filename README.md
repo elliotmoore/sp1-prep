@@ -2,13 +2,16 @@
 
 One-command prep tool for loading songs onto the [Teenage Engineering SP-1 stem player](https://solderless.engineering/stemloader/help/).
 
-It runs [Demucs](https://github.com/adefossez/demucs) to split a track into 4 stems (vocals, drums, bass, other), looks up (or estimates) the song's BPM, and hands the result to [sp1-merge](https://github.com/softmodded/sp1-merge) to encode a single SP-1-compatible 8-channel WAV — ready to drag into the [SP-1 stem loader](https://solderless.engineering/stemloader/).
+It runs [Demucs](https://github.com/adefossez/demucs) to split a track into 4 stems (vocals, drums, bass, other) and looks up (or estimates) the song's BPM. It then outputs one of two formats, depending on which loader you use:
+
+- **Single file (default)** — [sp1-merge](https://github.com/softmodded/sp1-merge) encodes the stems into one SP-1-compatible 8-channel WAV, ready to drag into the [solderless SP-1 stem loader](https://solderless.engineering/stemloader/).
+- **Separate stems (`-s`)** — four individual WAVs (vocals, drums, bass, instrument), ready for the [Stem Tape uploader](https://stemtape.com/device), which takes each stem as its own file.
 
 ## Requirements
 
 - `python3` with `pip`
 - [`demucs`](https://github.com/adefossez/demucs) on your `PATH` (e.g. `uv tool install demucs` or `pipx install demucs`)
-- [`sp1-merge`](https://github.com/softmodded/sp1-merge) built/installed and on your `PATH`
+- [`sp1-merge`](https://github.com/softmodded/sp1-merge) built/installed and on your `PATH` (only for the default single-file output)
 - `librosa` and `mutagen` — installed automatically on first run if missing
 
 ## Usage
@@ -27,9 +30,9 @@ To process a whole folder of tracks, use `./sp1-prep-batch.sh "/path/to/folder"`
 
 If a filename starts with a track number (`01 Rio.mp3`, `1. Rio.mp3`, `03 - Rio.mp3`), the number is kept as a zero-padded prefix on the output (`01-duran_duran-rio-137BPM-stem.wav`), so processed files stay in album order.
 
-### Separate stem files
+### Separate stem files (for Stem Tape)
 
-Pass `-s` / `--separate` to skip the SP-1 encode and get the four stems as individual WAVs instead (`sp1-merge` isn't needed in this mode):
+Pass `-s` / `--separate` to skip the SP-1 encode and get the four stems as individual WAVs instead, for loaders like [Stem Tape](https://stemtape.com/device) that take each stem separately (`sp1-merge` isn't needed in this mode):
 
 ```
 ./sp1-prep.sh -s "/path/to/song.mp3"
@@ -37,6 +40,8 @@ Pass `-s` / `--separate` to skip the SP-1 encode and get the four stems as indiv
 ```
 
 Each track gets its own folder in the output directory, e.g. `sp1_output/duran_duran-rio-137BPM/` containing `duran_duran-rio-137BPM-vocals.wav`, `-drums.wav`, `-bass.wav`, and `-instrument.wav` (Demucs' "other" stem).
+
+The files are 44.1 kHz / 16-bit WAVs, which is what Stem Tape accepts. Drop each one into its matching slot (Vocal, Drums, Bass, Instrument). Stem Tape detects tempo itself and limits song titles to 32 characters.
 
 ### Demucs options
 
@@ -71,6 +76,7 @@ BPM data provided by [GetSongBPM.com](https://getsongbpm.com).
 
 - [solderless](https://solderless.engineering/) — SP-1 stem loader and file format docs
 - [softmodded/sp1-merge](https://github.com/softmodded/sp1-merge) — stem encoder CLI
+- [Stem Tape](https://stemtape.com/device) — separate-stem SP-1 uploader
 - [adefossez/demucs](https://github.com/adefossez/demucs) — stem separation
 - [GetSongBPM](https://getsongbpm.com) — BPM lookups
 
